@@ -67,7 +67,7 @@ $t0 = Get-Date
 $running = Get-Process srcds, srcds_win64 -ErrorAction SilentlyContinue |
     Where-Object { $_.Path -and $_.Path.StartsWith((Resolve-Path $GameDir).Path, [StringComparison]::OrdinalIgnoreCase) }
 if ($running) {
-    throw "The server is running. Stop it first (Stop in the admin panel, or close the server window), then run this again."
+    throw "The server is running. Stop it first (server\stop-server.cmd or Stop in the admin panel), then run this again."
 }
 $scripting = Join-Path $Cstrike 'addons\sourcemod\scripting'
 $spcomp = Join-Path $scripting 'spcomp.exe'

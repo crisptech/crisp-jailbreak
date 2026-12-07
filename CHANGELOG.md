@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+- When the server is still running, the installer now says to stop it with `server\stop-server.cmd` (closing the window no longer stops it for good once srcds-arm's watchdog runs).
+
 ## 0.1.0 - 2026-12-06
 
 - First version as its own repository. Crisp Jailbreak used to live inside srcds-arm as its jailbreak example; it is now an add-on you install on top of a srcds-arm server (`install.ps1` on Windows, `install.sh` on Linux). Your reports, CT bans, stats and settings stay where they are.

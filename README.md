@@ -30,7 +30,7 @@ Players download nothing for them: every sprite and sound ships with CS:S.
 ## Install on Windows
 
 1. Set up the server with srcds-arm (`windows\setup.ps1` in the srcds-arm folder) and add your
-   jailbreak maps with its `windows\import-maps.ps1`. Stop the server.
+   jailbreak maps with its `windows\import-maps.ps1`. Stop the server with `server\stop-server.cmd`.
 2. From this folder in PowerShell, point the installer at srcds-arm's `server` folder:
 
    ```powershell
