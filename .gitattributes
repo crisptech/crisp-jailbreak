@@ -1,0 +1,13 @@
+# Store text with LF; let Git pick the checkout style, except where the file needs a fixed one.
+* text=auto
+
+# Runs on Linux: always LF, even in a Windows checkout (bash fails on CRLF).
+*.sh            text eol=lf
+.shellcheckrc   text eol=lf
+
+# Runs on Windows: always CRLF.
+*.cmd           text eol=crlf
+*.ps1           text eol=crlf
+
+# Compiled plugins are binary (normally ignored, see .gitignore).
+*.smx   binary

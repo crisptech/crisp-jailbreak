@@ -1,0 +1,36 @@
+# Secrets
+.env*
+!.env.example
+*.key
+*.pem
+*.rcon
+credentials*
+discord-webhook*.txt
+github-token*.txt
+
+# Downloaded add-ons (fetched by the installers, never committed)
+/downloads/
+*.zip
+*.smx
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Build output and caches
+build/
+dist/
+out/
+.cache/
+
+# Editor / OS junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# Local scratch
+/scratch/
