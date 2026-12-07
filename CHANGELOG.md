@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+## 0.1.1 - 2026-12-07
+
 - When the server is still running, the installer now says to stop it with `server\stop-server.cmd` (closing the window no longer stops it for good once srcds-arm's watchdog runs).
 
 ## 0.1.0 - 2026-12-06
