@@ -51,12 +51,13 @@ Players download nothing for them: every sprite and sound ships with CS:S.
 
 Run it again after updating this repo; it keeps your settings, reports, CT bans and stats.
 
-## Install on Linux (srcds-arm on ARM64)
+## Install on Linux (srcds-arm on a VPS or ARM64)
 
-1. Install the server with SourceMod and FastDL, from the srcds-arm folder:
+1. Install the server with SourceMod and FastDL, from the srcds-arm folder. On a normal x86_64
+   VPS, add `--arch x86` (the 32-bit server, which Hosties and most SourceMod add-ons are built for):
 
    ```bash
-   sudo ./install.sh --name jb --slots 32 --sourcemod --fastdl
+   sudo ./install.sh --name jb --slots 32 --arch x86 --sourcemod --fastdl
    ```
 
 2. Copy your jailbreak maps (`.bsp`) into `/srv/srcds/jb/cstrike/maps/` and add their names to
@@ -64,13 +65,16 @@ Run it again after updating this repo; it keeps your settings, reports, CT bans 
 3. From this folder:
 
    ```bash
-   sudo ./install.sh jb
+   sudo ./install.sh jb --stats-repo OWNER/NAME
    ```
 
    It expects srcds-arm in `/opt/srcds-arm` (set `SRCDS_ARM_DIR` otherwise). It installs Hosties,
-   compiles the plugins (with SourceMod's x86-64 compiler through box64), applies
-   `jailbreak.cfg`, keeps only the maps it finds, sets the first one as the start map, compresses
-   maps for FastDL and restarts the server. The Linux path has not been run on a real ARM VM yet.
+   compiles the plugins (on ARM through box64), applies `jailbreak.cfg`, keeps only the maps it
+   finds, sets the first one as the start map, compresses maps for FastDL and restarts the server.
+   It also starts two helper services: `crisp-reports@jb` posts `!report` reports to Discord once
+   `/etc/crisp-jailbreak/discord-webhook.txt` holds your webhook link, and `crisp-stats@jb` writes
+   the website's stats.json (and, with `--stats-repo`, publishes it with the token in
+   `/etc/crisp-jailbreak/github-token.txt`). Leave out `--stats-repo` to skip publishing.
 
 ## Website stats
 

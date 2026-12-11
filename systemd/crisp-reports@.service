@@ -1,0 +1,16 @@
+[Unit]
+Description=Crisp Jailbreak: post !report reports from %i to Discord
+After=srcds@%i.service
+
+[Service]
+Type=simple
+User=srcds
+Group=srcds
+EnvironmentFile=/etc/srcds-arm/%i.env
+# Posts nothing until /etc/crisp-jailbreak/discord-webhook.txt exists.
+ExecStart=/usr/bin/python3 /opt/crisp-jailbreak/tools/report_relay.py --reports ${GAMEDIR}/cstrike/addons/sourcemod/data/jb_reports/reports.jsonl --webhook-file /etc/crisp-jailbreak/discord-webhook.txt
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

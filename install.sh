@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Crisp Jailbreak for Linux: turns a server installed with srcds-arm into a jailbreak server:
 # SM_Hosties v2 (last requests, rebel tracking), our plugins, jailbreak server settings and a map cycle.
-#   sudo ./install.sh NAME
+#   sudo ./install.sh NAME [--stats-repo OWNER/NAME]
+# Also runs the Discord report relay and the website stats export as services
+# (crisp-reports@NAME, crisp-stats@NAME). Their secrets go in /etc/crisp-jailbreak/:
+# discord-webhook.txt, and github-token.txt for --stats-repo.
 # Needs SourceMod: run srcds-arm's install.sh with --sourcemod (or scripts/sourcemod.sh NAME) first.
 # srcds-arm is expected in /opt/srcds-arm (its install location); set SRCDS_ARM_DIR to change that.
 set -euo pipefail
@@ -17,8 +20,17 @@ HOSTIES_URL="https://github.com/dataviruset/sm-hosties/releases/download/v${HOST
 HOSTIES_SHA256=""
 
 require_root
-[ $# -eq 1 ] || die "usage: sudo ./install.sh NAME"
-load_instance "$1"
+[ $# -ge 1 ] || die "usage: sudo ./install.sh NAME [--stats-repo OWNER/NAME]"
+INSTANCE="$1"; shift
+STATS_REPO=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --stats-repo) STATS_REPO="${2:-}"; shift 2;;
+    *) die "unknown option: $1";;
+  esac
+done
+case "$STATS_REPO" in ''|[A-Za-z0-9_.-]*/[A-Za-z0-9_.-]*) ;; *) die "--stats-repo must look like owner/name";; esac
+load_instance "$INSTANCE"
 DEST="$GAMEDIR/cstrike"
 [ -d "$DEST/addons/sourcemod" ] || die "SourceMod is not installed in $NAME. Run: sudo ${OPT_DIR}/scripts/sourcemod.sh $NAME"
 need_cmd unzip
@@ -36,12 +48,14 @@ root="$(dirname "$(find "$tmp" -maxdepth 3 -type d -name addons | head -n1)")"
 cp -a "$root/." "$DEST/"
 log "installed SM_Hosties ${HOSTIES_VERSION}"
 
-# 1b. Our own plugins (plugins/*.sp), compiled with SourceMod's x86-64 compiler through box64.
+# 1b. Our own plugins (plugins/*.sp), compiled with SourceMod's x86-64 compiler
+#     (as is on an x86_64 server, through box64 on ARM).
 scripting="$DEST/addons/sourcemod/scripting"
+run=(box64); [ "$(uname -m)" = x86_64 ] && run=()
 for sp in "$HERE"/plugins/*.sp; do
   [ -f "$sp" ] || continue
   base="$(basename "$sp" .sp)"
-  box64 "$scripting/spcomp64" "$sp" "-i$scripting/include" "-o$DEST/addons/sourcemod/plugins/$base.smx" >/dev/null \
+  "${run[@]}" "$scripting/spcomp64" "$sp" "-i$scripting/include" "-o$DEST/addons/sourcemod/plugins/$base.smx" >/dev/null \
     || die "plugin $base did not compile"
   log "compiled plugin $base"
 done
@@ -72,5 +86,30 @@ chown -R "$SRCDS_USER:$SRCDS_USER" "$DEST"
 if [ "${FASTDL:-0}" = 1 ]; then
   "${OPT_DIR}/scripts/fastdl-sync.sh" "$NAME"
 fi
+
+# 4. Helper services: Discord reports and website stats.
+CJ_DIR=/opt/crisp-jailbreak
+CJ_ETC=/etc/crisp-jailbreak
+rm -rf "${CJ_DIR:?}/tools"; mkdir -p "$CJ_DIR" "$CJ_ETC" "/srv/srcds/crisp-stats/$NAME"
+cp -R "$HERE/tools" "$CJ_DIR/tools"
+chown "$SRCDS_USER:$SRCDS_USER" "/srv/srcds/crisp-stats/$NAME"
+chown "root:$SRCDS_USER" "$CJ_ETC"; chmod 750 "$CJ_ETC"
+for f in "$CJ_ETC"/*.txt; do [ -f "$f" ] && { chown "root:$SRCDS_USER" "$f"; chmod 640 "$f"; }; done
+# A2S from 127.0.0.1 gets no answer from srcds: use the address of the outgoing interface.
+addr="$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')"
+publish=""
+[ -n "$STATS_REPO" ] && publish="--github-repo ${STATS_REPO} --github-token-file ${CJ_ETC}/github-token.txt"
+cat > "$CJ_ETC/$NAME.env" <<EOF
+# Written by Crisp Jailbreak install.sh. Re-run it to change.
+STATS_SERVER=${addr:-127.0.0.1}:${PORT}
+STATS_PUBLISH=${publish}
+EOF
+install -m 644 "$HERE/systemd/crisp-reports@.service" /etc/systemd/system/crisp-reports@.service
+install -m 644 "$HERE/systemd/crisp-stats@.service" /etc/systemd/system/crisp-stats@.service
+systemctl daemon-reload
+systemctl enable "crisp-reports@${NAME}" "crisp-stats@${NAME}" >/dev/null 2>&1
+systemctl restart "crisp-reports@${NAME}" "crisp-stats@${NAME}"
+log "helpers: crisp-reports@${NAME} (Discord, needs ${CJ_ETC}/discord-webhook.txt), crisp-stats@${NAME}$([ -n "$STATS_REPO" ] && printf ' (publishes to %s)' "$STATS_REPO")"
+
 systemctl restart "srcds@${NAME}"
 log "jailbreak setup done. Tune last requests in $DEST/cfg/sourcemod/sm_hosties2.cfg (created on first start)."

@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-11
+
+- Linux: the installer now also sets up the Discord report relay and the website stats export as services (`crisp-reports@NAME`, `crisp-stats@NAME`) that start with the server and restart on their own. New option `--stats-repo OWNER/NAME` publishes stats.json to GitHub; secrets go in `/etc/crisp-jailbreak/`.
+- Linux: plugins now compile on x86_64 servers too (no box64 needed there).
+
 ## 0.1.1 - 2026-12-07
 
 - When the server is still running, the installer now says to stop it with `server\stop-server.cmd` (closing the window no longer stops it for good once srcds-arm's watchdog runs).

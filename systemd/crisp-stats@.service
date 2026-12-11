@@ -1,0 +1,17 @@
+[Unit]
+Description=Crisp Jailbreak: stats.json for the website from %i
+After=srcds@%i.service
+
+[Service]
+Type=simple
+User=srcds
+Group=srcds
+EnvironmentFile=/etc/srcds-arm/%i.env
+EnvironmentFile=/etc/crisp-jailbreak/%i.env
+# $STATS_PUBLISH is split into words on purpose (the GitHub options, or nothing).
+ExecStart=/usr/bin/python3 /opt/crisp-jailbreak/tools/stats_export.py --db ${GAMEDIR}/cstrike/addons/sourcemod/data/sqlite/jb_stats.sq3 --out /srv/srcds/crisp-stats/%i/stats.json --server ${STATS_SERVER} $STATS_PUBLISH
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
